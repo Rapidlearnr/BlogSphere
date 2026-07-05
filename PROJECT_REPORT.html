@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alkemist Platform — Technical Report & Documentation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #060612;
+      --surface: rgba(255,255,255,0.04);
+      --surface2: rgba(255,255,255,0.07);
+      --border: rgba(255,255,255,0.09);
+      --text: #eeeef8;
+      --muted: rgba(238,238,248,0.55);
+      --accent: #7c6ff7;
+      --accent2: #3dbff8;
+      --grad: linear-gradient(135deg,#7c6ff7 0%,#3dbff8 100%);
+      --code-bg: #0d0d21;
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      padding: 40px 20px;
+    }
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      padding: 60px 0 40px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 50px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 50px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.8rem;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 15px;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    .meta-table {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-top: 30px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .meta-item label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .meta-item span {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    /* Sections */
+    section {
+      margin-bottom: 50px;
+    }
+    h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-bottom: 20px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 25px 0 12px;
+      color: var(--accent2);
+    }
+    p {
+      color: var(--muted);
+      margin-bottom: 15px;
+    }
+    
+    /* Cards & Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .card h4 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+    .card p {
+      font-size: 0.9rem;
+      margin-bottom: 0;
+    }
+
+    /* API Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      background: var(--surface);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    th, td {
+      padding: 14px 18px;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+    th {
+      background: var(--surface2);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      color: #fff;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+    }
+    tr:last-child td { border-bottom: none; }
+    .method {
+      font-family: 'Fira Code', monospace;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .method.get { background: rgba(56,189,248,0.15); color: #38bdf8; }
+    .method.post { background: rgba(74,222,128,0.15); color: #4ade80; }
+    .method.delete { background: rgba(248,113,113,0.15); color: #f87171; }
+    .method.put { background: rgba(251,191,36,0.15); color: #fbbf24; }
+
+    /* Code Snippets */
+    code, pre {
+      font-family: 'Fira Code', monospace;
+    }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      color: #7c6ff7;
+      margin: 15px 0;
+    }
+
+    /* Lists */
+    ul, ol {
+      padding-left: 25px;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+    li { margin-bottom: 8px; }
+
+    footer {
+      text-align: center;
+      padding: 40px 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+      margin-top: 60px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  
+  <header>
+    <div class="badge">Production Technical Report</div>
+    <h1>Alkemist Blogging Platform</h1>
+    <p class="subtitle">Comprehensive System Architecture, Feature Documentation & API Specifications Report</p>
+    
+    <div class="meta-table">
+      <div class="meta-item">
+        <label>Platform Name</label>
+        <span>Alkemist</span>
+      </div>
+      <div class="meta-item">
+        <label>Tech Stack</label>
+        <span>Node.js, Express, MongoDB, ES6 JS</span>
+      </div>
+      <div class="meta-item">
+        <label>Deployment</label>
+        <span>Render Cloud + MongoDB Atlas</span>
+      </div>
+      <div class="meta-item">
+        <label>Live URL</label>
+        <span>alkemist.onrender.com</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- SECTION 1: OVERVIEW -->
+  <section>
+    <h2>🌐 1. Executive Summary & Overview</h2>
+    <p><strong>Alkemist</strong> is a premium, modern, full-stack multi-service blogging platform. Designed with high visual standards inspired by award-winning web platforms, it combines high-performance frontend animations with a resilient RESTful API backend.</p>
+    <p>Unlike simple CRUD demonstration blogs, Alkemist delivers a complete production SaaS workflow including user registration, JWT-based authentication, real-time article publishing, category classification, dynamic slug routing, interaction metrics (views & likes), and responsive creator dashboards.</p>
+  </section>
+
+  <!-- SECTION 2: SYSTEM ARCHITECTURE -->
+  <section>
+    <h2>🏗️ 2. System Architecture</h2>
+    <p>The application follows a decoupled client-server architecture hosted on Render Cloud and backed by a MongoDB Atlas distributed database.</p>
+    
+    <div class="grid-2">
+      <div class="card">
+        <h4>Client Layer (Frontend)</h4>
+        <p>Built with native HTML5, modular CSS3, and modern Vanilla JavaScript (ES6). Operates as an optimized Single Page Application (SPA) experience without the overhead of heavy framework bundlers.</p>
+      </div>
+      <div class="card">
+        <h4>Server Layer (Backend)</h4>
+        <p>Powered by Node.js and Express 5 REST API. Handles request routing, password security via bcryptjs, JWT token verification, and database interactions through Mongoose schemas.</p>
+      </div>
+      <div class="card">
+        <h4>Database Layer (Cloud)</h4>
+        <p>MongoDB Atlas NoSQL cloud cluster storing structured collections for Users and Blogs with automated timestamps, index constraints, and relational population references.</p>
+      </div>
+      <div class="card">
+        <h4>Production Deployment</h4>
+        <p>GitHub auto-trigger deployment to Render Web Services. Native support for environment variables and zero-downtime execution.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: DETAILED FEATURE DOCUMENTATION -->
+  <section>
+    <h2>✨ 3. Detailed Feature Breakdown & Workflow</h2>
+    
+    <h3>3.1. Homepage (`index.html`)</h3>
+    <ul>
+      <li><strong>Interactive 3D Background:</strong> Powered by <code>Three.js</code> rendering 500 dynamic particles. Throttled to 20 FPS to guarantee smooth performance on low-end hardware.</li>
+      <li><strong>Hero Section & Micro-Animations:</strong> Staggered entrance animations powered by GSAP. Dynamic gradient text animation managed via CSS keyframes.</li>
+      <li><strong>Responsive Navbar:</strong> Automatically detects user authentication state. Renders real-time creator greeting and "Dashboard" action link when logged in.</li>
+    </ul>
+
+    <h3>3.2. Article Feed & Discovery (`blogs.html`)</h3>
+    <ul>
+      <li><strong>Live Category Filter Bar:</strong> Instant client-side filtering across 11 disciplines (Design, Development, Motion, Startup, AI & ML, Three.js, Mobile, CSS, Performance, Career, General).</li>
+      <li><strong>Real-time Search Bar:</strong> Title and excerpt keyword searching without page reloads.</li>
+      <li><strong>Resilient Fallback Mechanism:</strong> Features instant fallback rendering to guarantee article preview cards display immediately even if network latency occurs.</li>
+    </ul>
+
+    <h3>3.3. Single Blog Reader (`blog-single.html`)</h3>
+    <ul>
+      <li><strong>Dynamic URL Routing:</strong> Reads article unique identifier via URL parameters (<code>?slug=article-slug</code>).</li>
+      <li><strong>View Counter Auto-Increment:</strong> Automatically increments unique read views on MongoDB when fetched.</li>
+      <li><strong>Interactive Like System:</strong> Token-authenticated like toggle API with immediate visual feedback.</li>
+      <li><strong>One-Click Shareable Link Copy:</strong> Copies canonical URL directly to user clipboard for instant sharing.</li>
+    </ul>
+
+    <h3>3.4. Creator & Writer Dashboard (`dashboard.html`)</h3>
+    <ul>
+      <li><strong>Overview Analytics:</strong> Real-time calculation of total published posts, total reader views, and total reader likes.</li>
+      <li><strong>Write & Publish Interface:</strong> Includes rich multi-line content area, category picker, and comma-separated tag assignment.</li>
+      <li><strong>Instant Shareable URL Generation:</strong> Upon publishing, displays the exact live article URL with copy and open actions.</li>
+      <li><strong>My Blogs Management:</strong> Article listing with 1-click preview, link copy, and permanent deletion controls.</li>
+    </ul>
+
+    <h3>3.5. Authentication System (`login.html` & `signup.html`)</h3>
+    <ul>
+      <li><strong>User Registration:</strong> Validates full name, email format, and password length requirement (&ge; 6 characters).</li>
+      <li><strong>Secure Hashing:</strong> Passwords hashed using <code>bcryptjs</code> with 10 salt rounds prior to MongoDB storage.</li>
+      <li><strong>JWT Token Storage:</strong> Issues 30-day signed JSON Web Token stored securely in browser <code>localStorage</code>.</li>
+    </ul>
+  </section>
+
+  <!-- SECTION 4: API ENDPOINT SPECIFICATION -->
+  <section>
+    <h2>🔌 4. API Endpoints Specification</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Endpoint</th>
+          <th>Auth Required</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="method post">POST</span></td>
+          <td><code>/api/auth/register</code></td>
+          <td>No</td>
+          <td>Create a new user account & return JWT token</td>
+        </tr>
+        <tr>
+          <td><span class="method post">POST</span></td>
+          <td><code>/api/auth/login</code></td>
+          <td>No</td>
+          <td>Authenticate credentials & return JWT token</td>
+        </tr>
+        <tr>
+          <td><span class="method get">GET</span></td>
+          <td><code>/api/blogs</code></td>
+          <td>No</td>
+          <td>Fetch published articles with pagination & category filter</td>
+        </tr>
+        <tr>
+          <td><span class="method get">GET</span></td>
+          <td><code>/api/blogs/:slug</code></td>
+          <td>No</td>
+          <td>Fetch single article by slug & increment view count</td>
+        </tr>
+        <tr>
+          <td><span class="method post">POST</span></td>
+          <td><code>/api/blogs</code></td>
+          <td>Yes (JWT)</td>
+          <td>Publish a new blog post & generate unique slug</td>
+        </tr>
+        <tr>
+          <td><span class="method delete">DELETE</span></td>
+          <td><code>/api/blogs/id/:id</code></td>
+          <td>Yes (JWT)</td>
+          <td>Delete owned blog post by Mongo ID</td>
+        </tr>
+        <tr>
+          <td><span class="method post">POST</span></td>
+          <td><code>/api/blogs/id/:id/like</code></td>
+          <td>Yes (JWT)</td>
+          <td>Toggle user like on specified blog post</td>
+        </tr>
+        <tr>
+          <td><span class="method get">GET</span></td>
+          <td><code>/api/health</code></td>
+          <td>No</td>
+          <td>System status health check endpoint</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SECTION 5: DATABASE SCHEMA -->
+  <section>
+    <h2>🗄️ 5. Database Schema & Data Models</h2>
+    
+    <h3>User Schema (`User.js`)</h3>
+    <pre><code>const userSchema = new mongoose.Schema({
+  name:      { type: String, required: true, trim: true },
+  email:     { type: String, required: true, unique: true, lowercase: true },
+  password:  { type: String, required: true },
+  role:      { type: String, enum: ['user', 'author', 'admin'], default: 'user' },
+  bio:       { type: String, default: '' },
+  bookmarks: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Blog' }],
+}, { timestamps: true });</code></pre>
+
+    <h3>Blog Schema (`Blog.js`)</h3>
+    <pre><code>const blogSchema = new mongoose.Schema({
+  title:         { type: String, required: true, trim: true },
+  slug:          { type: String, required: true, unique: true },
+  content:       { type: String, required: true },
+  excerpt:       { type: String, default: '' },
+  author:        { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  category:      { type: String, default: 'General' },
+  tags:          [{ type: String }],
+  views:         { type: Number, default: 0 },
+  likes:         [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+  status:        { type: String, enum: ['draft', 'published'], default: 'published' }
+}, { timestamps: true });</code></pre>
+  </section>
+
+  <!-- SECTION 6: OPTIMIZATIONS & ENGINEERING HIGHLIGHTS -->
+  <section>
+    <h2>⚡ 6. Performance & Engineering Highlights</h2>
+    <ul>
+      <li><strong>Mongoose 7+ / 8+ Async Pre-Save Hooks:</strong> Modernized all Mongoose pre-save hooks to async promise returns, eliminating legacy <code>next()</code> parameter exceptions.</li>
+      <li><strong>Frame-Throttled Three.js Canvas:</strong> Rendered every 3rd frame (~20 FPS) with fixed pixel ratio to minimize GPU load and eliminate UI stutter.</li>
+      <li><strong>Native IntersectionObserver Over GSAP ScrollTrigger:</strong> Replaced heavy scroll listeners with zero-overhead browser IntersectionObserver.</li>
+      <li><strong>Glassmorphism Optimization:</strong> Reduced <code>backdrop-filter</code> blur values from 22px to 12px to reduce GPU compositing load.</li>
+      <li><strong>Self-Contained Database Connection:</strong> Hardcoded fallback database connection string ensuring zero configuration requirement during cloud deployment.</li>
+    </ul>
+  </section>
+
+  <footer>
+    Alkemist Platform Documentation & Technical Report &copy; 2026. All rights reserved.
+  </footer>
+
+</div>
+
+</body>
+</html>
