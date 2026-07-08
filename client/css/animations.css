@@ -1,0 +1,41 @@
+/* ─── ANIMATIONS.CSS — Pure CSS, No JS overhead ─── */
+
+/* Card + elements: start hidden, .visible class added by IntersectionObserver */
+.card, .cat-card, .stat-card {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity .5s ease, transform .5s ease;
+  transform-style: preserve-3d; /* for JS tilt */
+  will-change: transform, opacity;
+}
+.card.visible, .cat-card.visible, .stat-card.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.section-title, .section-label {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity .6s ease, transform .6s ease;
+}
+.section-title.visible, .section-label.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Gradient text animation */
+@keyframes gradShift {
+  0%,100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+.grad-text {
+  background-size: 200% auto;
+  animation: gradShift 5s ease infinite;
+}
+
+/* Smooth page transitions (CSS only) */
+html { scroll-behavior: smooth; }
+
+/* Button press feedback */
+.btn-primary:active, .btn-ghost:active, .btn-full:active {
+  transform: scale(.97);
+}

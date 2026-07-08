@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Blogs — Alkemist</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .cat-filter-btn { padding:8px 18px;border-radius:50px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;font-size:.8rem;font-weight:600;transition:all .25s; }
+    .cat-filter-btn:hover,.cat-filter-btn.active { background:var(--accent);color:#fff;border-color:var(--accent); }
+    .search-input { height:46px;padding:0 20px;border-radius:50px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:inherit;font-size:.9rem;outline:none;transition:border-color .3s;width:100%;max-width:400px; }
+    .search-input:focus { border-color:var(--accent); }
+    /* Override IntersectionObserver opacity — cards render immediately */
+    .card { opacity:1 !important; transform:none !important; }
+    @keyframes cardIn { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:none} }
+    #all-blogs .card { animation:cardIn .4s ease both; }
+  </style>
+</head>
+<body>
+<nav class="navbar">
+  <a href="index.html" class="logo">ALKEMIST.</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="blogs.html" class="active">Blogs</a></li>
+    <li><a href="categories.html">Categories</a></li>
+    <li><a href="dashboard.html">Dashboard</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="btn-theme" id="themeToggle">☀️</button>
+  </div>
+</nav>
+
+<header style="padding:130px 24px 50px;text-align:center;">
+  <div class="container">
+    <h1 style="font-family:'Outfit',sans-serif;font-size:clamp(2.5rem,5vw,4rem);font-weight:800;letter-spacing:-1.5px;margin-bottom:1rem;">
+      All <span class="grad-text">Articles</span>
+    </h1>
+    <p style="color:var(--muted);font-size:1rem;margin-bottom:2rem;">Browse the full collection of ideas, tutorials, and stories.</p>
+    <input type="text" id="searchInput" class="search-input" placeholder="Search articles..." oninput="filterBlogs()">
+  </div>
+</header>
+
+<section style="padding:0 24px 6rem;">
+  <div class="container">
+    <div id="cat-filter" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:2.5rem">
+      <button class="cat-filter-btn active" data-cat="">All</button>
+      <button class="cat-filter-btn" data-cat="Design">Design</button>
+      <button class="cat-filter-btn" data-cat="Development">Development</button>
+      <button class="cat-filter-btn" data-cat="Motion">Motion</button>
+      <button class="cat-filter-btn" data-cat="Startup">Startup</button>
+      <button class="cat-filter-btn" data-cat="AI & ML">AI & ML</button>
+      <button class="cat-filter-btn" data-cat="Three.js">Three.js</button>
+      <button class="cat-filter-btn" data-cat="Mobile">Mobile</button>
+      <button class="cat-filter-btn" data-cat="CSS">CSS</button>
+      <button class="cat-filter-btn" data-cat="Performance">Performance</button>
+      <button class="cat-filter-btn" data-cat="Career">Career</button>
+    </div>
+    <div class="grid-3" id="all-blogs">
+      <!-- JS fills this -->
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand"><h2>ALKEMIST.</h2><p>A premium platform for creators and thinkers.</p></div>
+      <div class="footer-col"><h3>Platform</h3><ul><li><a href="blogs.html">Blogs</a></li><li><a href="categories.html">Categories</a></li><li><a href="about.html">About</a></li></ul></div>
+      <div class="footer-col"><h3>Account</h3><ul><li><a href="login.html">Login</a></li><li><a href="signup.html">Sign Up</a></li><li><a href="dashboard.html">Dashboard</a></li></ul></div>
+    </div>
+    <div class="footer-bottom">&copy; 2026 Alkemist. All Rights Reserved.</div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script>
+const FALLBACK = [
+  { slug:'the-art-of-minimalist-ui-design', category:'Design', title:'The Art of Minimalist UI Design', excerpt:'Why less is more, and how whitespace becomes your most powerful design tool in premium interfaces.', createdAt:'2026-10-12', views:1240 },
+  { slug:'webgl-without-the-headache-threejs-performance-tips', category:'Three.js', title:'WebGL Without the Headache', excerpt:'A deep dive into performant 3D experiences on the web using modern Three.js techniques.', createdAt:'2026-10-10', views:890 },
+  { slug:'gsap-secrets-nobody-talks-about', category:'Motion', title:'GSAP Secrets Nobody Talks About', excerpt:'Advanced GSAP techniques that separate good animations from legendary ones.', createdAt:'2026-10-08', views:2100 },
+  { slug:'building-a-saas-from-zero-the-90-day-blueprint', category:'Startup', title:'Building a SaaS from Zero', excerpt:'The 90-day blueprint for going from idea to first 10 paying customers without burning out.', createdAt:'2026-10-05', views:1560 },
+  { slug:'css-grid-mastery-layouts-that-used-to-be-impossible', category:'CSS', title:'CSS Grid Mastery', excerpt:'Layouts that used to require JavaScript hacks, now possible with pure CSS Grid and subgrid.', createdAt:'2026-10-02', views:740 },
+  { slug:'the-future-of-ai-in-frontend-development', category:'AI & ML', title:'The Future of AI in Frontend', excerpt:'How AI is shifting from autocomplete to co-creator and what it means for developers.', createdAt:'2026-09-28', views:3200 },
+];
+
+let allBlogs = [];
+let currentCat = new URLSearchParams(window.location.search).get('category') || '';
+
+// Pre-set active filter from URL query param
+if (currentCat) {
+  document.querySelectorAll('.cat-filter-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.cat === currentCat);
+  });
+}
+
+function cardHTML(b, i) {
+  const delay = (i % 9) * 0.06;
+  return `
+    <a href="blog-single.html?slug=${b.slug}" class="card" style="text-decoration:none;animation-delay:${delay}s">
+      <span class="card-tag">${b.category || 'General'}</span>
+      <h3>${b.title}</h3>
+      <p>${b.excerpt || ''}</p>
+      <div class="card-foot">
+        <span>${new Date(b.createdAt).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</span>
+        <span>👁 ${b.views || 0} &nbsp; Read →</span>
+      </div>
+    </a>`;
+}
+
+function renderBlogs() {
+  const search = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+  let src = allBlogs.length ? allBlogs : FALLBACK;
+  if (currentCat) src = src.filter(b => (b.category || '') === currentCat);
+  if (search) src = src.filter(b =>
+    b.title.toLowerCase().includes(search) || (b.excerpt || '').toLowerCase().includes(search)
+  );
+  const c = document.getElementById('all-blogs');
+  if (!src.length) {
+    c.innerHTML = '<p style="color:var(--muted);grid-column:1/-1;text-align:center;padding:3rem 0">No articles found. Try a different filter.</p>';
+  } else {
+    c.innerHTML = src.map((b,i) => cardHTML(b,i)).join('');
+  }
+}
+
+function filterBlogs() { renderBlogs(); }
+
+// Show immediately with fallback
+renderBlogs();
+
+// Then load from API
+(async function() {
+  try {
+    const ctrl = new AbortController();
+    setTimeout(() => ctrl.abort(), 5000);
+    const r = await fetch('/api/blogs?page=1', { signal: ctrl.signal });
+    if (r.ok) {
+      const d = await r.json();
+      if (d.blogs?.length) { allBlogs = d.blogs; renderBlogs(); }
+    }
+  } catch(e) { /* fallback already showing */ }
+})();
+
+// Category filter
+document.querySelectorAll('.cat-filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    currentCat = btn.dataset.cat;
+    document.querySelectorAll('.cat-filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderBlogs();
+  });
+});
+</script>
+</body>
+</html>

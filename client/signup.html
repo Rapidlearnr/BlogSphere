@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Sign Up — Alkemist</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+<nav class="navbar">
+  <a href="index.html" class="logo">ALKEMIST.</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="blogs.html">Blogs</a></li>
+    <li><a href="categories.html">Categories</a></li>
+    <li><a href="dashboard.html">Dashboard</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="btn-theme" id="themeToggle">☀️</button>
+  </div>
+</nav>
+
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:100px 24px 60px;">
+  <div style="width:min(100%,420px);background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:2.5rem;">
+    <h1 style="font-family:'Outfit',sans-serif;font-size:1.9rem;font-weight:800;margin-bottom:.4rem;">Create Account</h1>
+    <p style="color:var(--muted);font-size:.875rem;margin-bottom:2rem;">Join thousands of writers and readers</p>
+
+    <!-- Server status indicator -->
+    <div id="server-status" style="display:none;padding:10px 14px;border-radius:10px;font-size:.82rem;margin-bottom:1.25rem;"></div>
+
+    <form id="signupForm" autocomplete="on">
+      <div style="margin-bottom:1.25rem;">
+        <label style="display:block;font-size:.72rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem;">FULL NAME</label>
+        <input type="text" id="sName" name="name" placeholder="Your Name" required autocomplete="name"
+          style="width:100%;padding:13px 16px;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:inherit;font-size:.9rem;outline:none;transition:border-color .3s;">
+      </div>
+      <div style="margin-bottom:1.25rem;">
+        <label style="display:block;font-size:.72rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem;">EMAIL ADDRESS</label>
+        <input type="email" id="sEmail" name="email" placeholder="hello@alkemist.com" required autocomplete="email"
+          style="width:100%;padding:13px 16px;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:inherit;font-size:.9rem;outline:none;transition:border-color .3s;">
+      </div>
+      <div style="margin-bottom:1.25rem;">
+        <label style="display:block;font-size:.72rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem;">PASSWORD</label>
+        <input type="password" id="sPass" name="password" placeholder="Minimum 6 characters" required minlength="6" autocomplete="new-password"
+          style="width:100%;padding:13px 16px;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:inherit;font-size:.9rem;outline:none;transition:border-color .3s;">
+      </div>
+      <button type="submit" id="signupBtn"
+        style="width:100%;height:50px;border-radius:12px;background:linear-gradient(135deg,#7c6ff7,#3dbff8);color:#fff;font-weight:700;font-size:.95rem;border:none;cursor:pointer;transition:opacity .3s,transform .3s;margin-top:.25rem;">
+        Create Account
+      </button>
+    </form>
+    <p style="text-align:center;margin-top:1.25rem;font-size:.85rem;color:var(--muted);">
+      Already have an account? <a href="login.html" style="color:#7c6ff7;font-weight:600;">Sign in</a>
+    </p>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+<script>
+// Check server + DB connectivity on load
+(async function checkServer() {
+  const el = document.getElementById('server-status');
+  try {
+    const r = await fetch('/api/test');
+    const d = await r.json();
+    if (d.db === 'disconnected') {
+      el.style.display = 'block';
+      el.style.background = 'rgba(251,191,36,.1)';
+      el.style.border = '1px solid rgba(251,191,36,.3)';
+      el.style.color = '#fbbf24';
+      el.textContent = '⚠️ Database connecting... Please wait a moment.';
+    }
+  } catch(e) {
+    // Silent fail or brief retry — Render free tier might take a few seconds to spin up
+  }
+})();
+
+function showMsg(msg, isError) {
+  const el = document.getElementById('server-status');
+  el.textContent = msg;
+  el.style.display = 'block';
+  el.style.background = isError ? 'rgba(239,68,68,.12)' : 'rgba(34,197,94,.12)';
+  el.style.border = isError ? '1px solid rgba(239,68,68,.3)' : '1px solid rgba(34,197,94,.3)';
+  el.style.color = isError ? '#f87171' : '#4ade80';
+}
+
+// Focus styles
+document.querySelectorAll('input').forEach(input => {
+  input.addEventListener('focus', () => input.style.borderColor = '#7c6ff7');
+  input.addEventListener('blur', () => input.style.borderColor = 'var(--border, rgba(255,255,255,.09))');
+});
+
+document.getElementById('signupForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('signupBtn');
+  const name = document.getElementById('sName').value.trim();
+  const email = document.getElementById('sEmail').value.trim();
+  const password = document.getElementById('sPass').value;
+
+  if (!name) { showMsg('Please enter your full name', true); return; }
+  if (!email) { showMsg('Please enter your email', true); return; }
+  if (password.length < 6) { showMsg('Password must be at least 6 characters', true); return; }
+
+  btn.textContent = 'Creating account...';
+  btn.disabled = true;
+  btn.style.opacity = '.7';
+
+  try {
+    const response = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, password })
+    });
+
+    let data;
+    try { data = await response.json(); }
+    catch(e) { throw new Error('Invalid server response — check server logs'); }
+
+    if (response.ok && data.token) {
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify({ _id: data._id, name: data.name, email: data.email, role: data.role }));
+      showMsg('✅ Account created! Taking you to dashboard...', false);
+      setTimeout(() => window.location.href = 'dashboard.html', 900);
+    } else {
+      showMsg('❌ ' + (data.message || 'Signup failed — please try again'), true);
+      btn.textContent = 'Create Account';
+      btn.disabled = false;
+      btn.style.opacity = '1';
+    }
+  } catch(err) {
+    showMsg('❌ ' + (err.message || 'Cannot connect to server'), true);
+    btn.textContent = 'Create Account';
+    btn.disabled = false;
+    btn.style.opacity = '1';
+  }
+});
+</script>
+</body>
+</html>

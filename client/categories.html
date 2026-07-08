@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Categories — Alkemist</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Override animation-css opacity for category cards — they're already visible */
+    .cat-card { opacity:1 !important; transform:none !important; }
+    @keyframes cardSlide { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:none} }
+    .cat-card { animation: cardSlide .45s ease both; }
+    .cat-card:nth-child(1){animation-delay:.04s} .cat-card:nth-child(2){animation-delay:.09s}
+    .cat-card:nth-child(3){animation-delay:.14s} .cat-card:nth-child(4){animation-delay:.19s}
+    .cat-card:nth-child(5){animation-delay:.24s} .cat-card:nth-child(6){animation-delay:.29s}
+    .cat-card:nth-child(7){animation-delay:.34s} .cat-card:nth-child(8){animation-delay:.39s}
+    .cat-card:nth-child(9){animation-delay:.44s} .cat-card:nth-child(10){animation-delay:.49s}
+    .cat-card:nth-child(11){animation-delay:.54s}.cat-card:nth-child(12){animation-delay:.59s}
+    body::before { content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+      background:radial-gradient(ellipse 80% 50% at 50% -5%, rgba(124,111,247,.18) 0%, transparent 70%); }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="logo">ALKEMIST.</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="blogs.html">Blogs</a></li>
+    <li><a href="categories.html" class="active">Categories</a></li>
+    <li><a href="dashboard.html">Dashboard</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="btn-theme" id="themeToggle">☀️</button>
+  </div>
+</nav>
+
+<header style="padding:130px 24px 50px;text-align:center;position:relative;z-index:1;">
+  <div class="hero-badge" style="display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:60px;padding:6px 18px;font-size:.72rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:2rem;">
+    Browse <span style="color:var(--accent)">Topics</span>
+  </div>
+  <h1 style="font-family:'Outfit',sans-serif;font-size:clamp(2.5rem,5vw,4rem);font-weight:800;letter-spacing:-1.5px;margin-bottom:1rem;">
+    All <span class="grad-text">Categories</span>
+  </h1>
+  <p style="color:var(--muted);font-size:1rem;max-width:480px;margin:0 auto;">Click a category to browse all articles in that topic.</p>
+</header>
+
+<section style="padding:0 24px 6rem;position:relative;z-index:1;">
+  <div class="container">
+    <div class="cat-grid">
+
+      <a href="blogs.html?category=Design" class="cat-card" style="text-decoration:none;">
+        <div class="cat-icon">🎨</div><h3>Design</h3><p>UI, UX, and visual creativity</p>
+      </a>
+      <a href="blogs.html?category=Development" class="cat-card" style="text-decoration:none;">
+        <div class="cat-icon">💻</div><h3>Development</h3><p>Code, frameworks, and tools</p>
+      </a>
+      <a href="blogs.html?category=Motion" class="cat-card" style="text-decoration:none;">
+        <div class="cat-icon">✨</div><h3>Motion</h3><p>Animation and interaction</p>
+      </a>
+      <a href="blogs.html?category=Startup" class="cat-card" style="text-decoration:none;">
+        <div class="cat-icon">🚀</div><h3>Startup</h3><p>Entrepreneurship and growth</p>
+      </a>
+      <a href="blogs.html?category=AI+%26+ML" class="cat-card" style="text-decoration:none;">
+        <div class="cat-icon">🧠</div><h3>AI & ML</h3><p>Machine learning and future tech</p>
+      </a>
+      <a href="blogs.html?category=Mobile" class="cat-card" style="text-decoration:none;">
+        <div class="cat-icon">📱</div><h3>Mobile</h3><p>iOS, Android, cross-platform</p>
+      </a>
+      <a href="blogs.html?category=Three.js" class="cat-card" style="text-decoration:none;">
+        <div class="cat-icon">🌐</div><h3>Three.js</h3><p>WebGL and 3D web experiences</p>
+      </a>
+      <a href="blogs.html?category=CSS" class="cat-card" style="text-decoration:none;">
+        <div class="cat-icon">💅</div><h3>CSS</h3><p>Styling, layouts, and animations</p>
+      </a>
+      <a href="blogs.html?category=Performance" class="cat-card" style="text-decoration:none;">
+        <div class="cat-icon">⚡</div><h3>Performance</h3><p>Speed, optimization, and profiling</p>
+      </a>
+      <a href="blogs.html?category=Open+Source" class="cat-card" style="text-decoration:none;">
+        <div class="cat-icon">🔓</div><h3>Open Source</h3><p>Community-driven software</p>
+      </a>
+      <a href="blogs.html?category=Career" class="cat-card" style="text-decoration:none;">
+        <div class="cat-icon">💼</div><h3>Career</h3><p>Growth, jobs, and freelancing</p>
+      </a>
+      <a href="blogs.html?category=General" class="cat-card" style="text-decoration:none;">
+        <div class="cat-icon">📖</div><h3>General</h3><p>Thoughts, essays, and ideas</p>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand"><h2>ALKEMIST.</h2><p>A premium platform for creators and thinkers.</p></div>
+      <div class="footer-col"><h3>Platform</h3><ul><li><a href="blogs.html">Blogs</a></li><li><a href="categories.html">Categories</a></li><li><a href="about.html">About</a></li></ul></div>
+      <div class="footer-col"><h3>Account</h3><ul><li><a href="login.html">Login</a></li><li><a href="signup.html">Sign Up</a></li><li><a href="dashboard.html">Dashboard</a></li></ul></div>
+    </div>
+    <div class="footer-bottom">&copy; 2026 Alkemist. All Rights Reserved.</div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>

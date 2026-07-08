@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alkemist - Authors</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Swiper CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css"/>
+    <!-- Splitting CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/splitting/dist/splitting.css" />
+    <link rel="stylesheet" href="https://unpkg.com/splitting/dist/splitting-cells.css" />
+    
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+</head>
+<body data-barba="wrapper">
+    
+    <!-- Three.js Background Canvas -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="container">
+            <a href="index.html" class="logo">ALKEMIST.</a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="blogs.html">Blogs</a></li>
+                <li><a href="categories.html">Categories</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button id="theme-toggle" class="btn-icon">🌓</button>
+                <a href="login.html" class="btn-primary">Login</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Lenis Smooth Scroll Wrapper -->
+    <div class="smooth-scroll-wrapper" id="smooth-wrapper">
+        <main data-barba="container" data-barba-namespace="home" id="smooth-content">
+            
+            <!-- Hero Section -->
+            <header class="hero section">
+                <div class="container hero-content">
+                    <h1 class="hero-title" data-splitting>Meet Our Authors</h1>
+                    <p class="hero-subtitle">Immerse yourself in carefully crafted articles and ideas.</p>
+                    
+                </div>
+            </header>
+
+            <!-- Main Content Area -->
+            <section class="section">
+                <div class="container">
+                    <h2 class="section-title" data-splitting>Content Section</h2>
+                    <div class="blogs-grid" id="content-container">
+                        <!-- Content will be injected or populated here -->
+                    </div>
+                </div>
+            </section>
+            
+            
+
+            <!-- Premium Footer -->
+            <footer class="footer section">
+                <div class="container">
+                    <div class="footer-grid">
+                        <div class="footer-col">
+                            <h2>ALKEMIST.</h2>
+                            <p>A premium platform for creators and thinkers.</p>
+                        </div>
+                        <div class="footer-col">
+                            <h3>Explore</h3>
+                            <ul>
+                                <li><a href="index.html">Home</a></li>
+                                <li><a href="blogs.html">Blogs</a></li>
+                                <li><a href="categories.html">Categories</a></li>
+                                <li><a href="about.html">About</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="footer-bottom">
+                        <p>&copy; 2026 Alkemist. All Rights Reserved.</p>
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- CDNs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.19/bundled/lenis.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://unpkg.com/@barba/core"></script>
+    <script src="https://unpkg.com/splitting/dist/splitting.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
+
+    <!-- Custom Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/animations.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

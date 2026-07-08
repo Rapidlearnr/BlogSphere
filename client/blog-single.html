@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title id="page-title">Blog — Alkemist</title>
+  <meta name="description" id="page-desc" content="Read this article on Alkemist.">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <style>
+    .blog-hero { padding:130px 24px 40px; text-align:center; }
+    .blog-hero h1 { font-family:'Outfit',sans-serif; font-size:clamp(2rem,4.5vw,3.5rem); font-weight:800; letter-spacing:-1.5px; margin:1rem auto; max-width:800px; line-height:1.1; }
+    .blog-meta-bar { display:flex; justify-content:center; flex-wrap:wrap; gap:1.5rem; color:var(--muted); font-size:.85rem; margin-top:1rem; }
+    .blog-body { max-width:720px; margin:3rem auto; padding:0 24px; font-size:1.05rem; line-height:1.85; }
+    .blog-body h2 { font-family:'Outfit',sans-serif; font-size:1.6rem; font-weight:700; margin:2.5rem 0 1rem; }
+    .blog-body h3 { font-family:'Outfit',sans-serif; font-size:1.25rem; font-weight:700; margin:2rem 0 .75rem; }
+    .blog-body p { margin-bottom:1.5rem; color:var(--text); }
+    .blog-body a { color:var(--accent); text-decoration:underline; }
+    .blog-body code { background:var(--surface2); padding:2px 8px; border-radius:6px; font-size:.88em; }
+    .blog-body pre { background:var(--surface2); padding:1.5rem; border-radius:12px; overflow-x:auto; margin-bottom:1.5rem; }
+    .blog-body blockquote { border-left:3px solid var(--accent); padding-left:1.25rem; color:var(--muted); font-style:italic; margin:1.5rem 0; }
+    .blog-actions { max-width:720px; margin:2.5rem auto; padding:0 24px; display:flex; gap:12px; flex-wrap:wrap; align-items:center; border-top:1px solid var(--border); padding-top:2rem; }
+    .toast { position:fixed;bottom:28px;right:28px;z-index:9999;padding:14px 22px;border-radius:12px;font-size:.88rem;font-weight:600;color:#fff;background:#22c55e;box-shadow:0 8px 24px rgba(0,0,0,.3);transform:translateY(80px);opacity:0;transition:all .35s; }
+    .toast.error{background:#ef4444;} .toast.show{transform:translateY(0);opacity:1;}
+    .skeleton { background:linear-gradient(90deg,var(--surface) 25%,var(--surface2) 50%,var(--surface) 75%); background-size:200% 100%; animation:shimmer 1.5s infinite; border-radius:8px; height:1.2em; margin-bottom:1rem; }
+    @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  </style>
+</head>
+<body>
+<nav class="navbar">
+  <a href="index.html" class="logo">ALKEMIST.</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="blogs.html" class="active">Blogs</a></li>
+    <li><a href="categories.html">Categories</a></li>
+    <li><a href="dashboard.html">Dashboard</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="btn-theme" id="themeToggle">☀️</button>
+  </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<!-- LOADING STATE -->
+<div id="state-loading">
+  <div class="blog-hero">
+    <div class="skeleton" style="width:80px;margin:0 auto 1rem;height:.8em;"></div>
+    <div class="skeleton" style="width:70%;margin:0 auto .75rem;height:2.5rem;"></div>
+    <div class="skeleton" style="width:50%;margin:0 auto;height:2rem;"></div>
+  </div>
+  <div class="blog-body">
+    <div class="skeleton" style="width:100%;"></div>
+    <div class="skeleton" style="width:92%;"></div>
+    <div class="skeleton" style="width:96%;"></div>
+    <div class="skeleton" style="width:85%;"></div>
+  </div>
+</div>
+
+<!-- BLOG CONTENT -->
+<div id="state-content" style="display:none;">
+  <div class="blog-hero">
+    <span class="card-tag" id="blog-cat" style="font-size:.75rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);"></span>
+    <h1 id="blog-title"></h1>
+    <div class="blog-meta-bar">
+      <span id="blog-author"></span>
+      <span id="blog-date"></span>
+      <span id="blog-views"></span>
+    </div>
+  </div>
+  <div class="blog-body" id="blog-body"></div>
+  <div class="blog-actions">
+    <button class="btn-ghost" id="like-btn">♡ Like</button>
+    <button class="btn-ghost" id="share-btn" onclick="sharePost()">🔗 Copy Link</button>
+    <a href="blogs.html" class="btn-ghost">← All Blogs</a>
+  </div>
+</div>
+
+<!-- ERROR STATE -->
+<div id="state-error" style="display:none;text-align:center;padding:200px 24px;">
+  <h2 style="font-family:'Outfit',sans-serif;font-size:2rem;font-weight:800;margin-bottom:1rem;">Blog Not Found</h2>
+  <p style="color:var(--muted);margin-bottom:2rem;">This article doesn't exist or may have been removed.</p>
+  <a href="blogs.html" class="btn-primary">← Browse All Blogs</a>
+</div>
+
+<footer class="footer">
+  <div class="container"><div class="footer-bottom">&copy; 2026 Alkemist. All Rights Reserved.</div></div>
+</footer>
+
+<script src="js/main.js"></script>
+<script>
+function toast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show ' + type;
+  setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+function setState(name) {
+  ['loading','content','error'].forEach(s => {
+    document.getElementById('state-'+s).style.display = s === name ? 'block' : 'none';
+  });
+}
+
+function sharePost() {
+  const url = window.location.href;
+  navigator.clipboard.writeText(url)
+    .then(() => { document.getElementById('share-btn').textContent = '✓ Copied!'; setTimeout(() => document.getElementById('share-btn').textContent = '🔗 Copy Link', 2000); })
+    .catch(() => toast('Could not copy', 'error'));
+}
+
+// Mock blogs for offline fallback
+const MOCK_BLOGS = {
+  'art-of-minimalist-ui': {
+    title:'The Art of Minimalist UI', category:'Design',
+    content:`<p>Minimalism in UI design is not about removing elements — it is about removing <em>unnecessary</em> elements. The best interfaces feel effortless because every decision was intentional.</p><h2>Why Less Is More</h2><p>When you strip away the clutter, what remains must earn its place. Every pixel, every color, every interaction should serve a purpose. This is the core philosophy that drives some of the world's most beloved products.</p><h2>The Power of Whitespace</h2><p>Whitespace — or negative space — is not empty. It is a design element in its own right. It creates breathing room, establishes hierarchy, and guides the user's eye to what matters most.</p><p>The next time you design a page, try removing one element. Then try removing another. Keep going until you feel resistance. That point of resistance is where the magic lives.</p>`,
+    author:{name:'Alex Doe'}, createdAt:'2026-10-12', views:1240, likes:[], _id:'mock1'
+  },
+  'mastering-webgl': {
+    title:'WebGL Without the Headache', category:'Three.js',
+    content:`<p>Three.js has democratized 3D on the web. But with great power comes great responsibility — and great performance challenges.</p><h2>The Golden Rules of WebGL Performance</h2><p><strong>Rule 1:</strong> Never create objects inside the animation loop.</p><p><strong>Rule 2:</strong> Reuse geometries and materials whenever possible.</p><p><strong>Rule 3:</strong> Dispose of what you no longer need — textures, geometries, materials.</p><p>Following these three rules alone will solve 80% of the performance issues you'll ever encounter with Three.js.</p>`,
+    author:{name:'Sara Kim'}, createdAt:'2026-10-10', views:890, likes:[], _id:'mock2'
+  },
+  'gsap-secrets': {
+    title:'GSAP Secrets Nobody Talks About', category:'Motion',
+    content:`<p>GSAP is the gold standard for web animation. But most developers only scratch the surface of what it can do.</p><h2>The Ease That Changes Everything</h2><p>Most developers use <code>power2.out</code> and call it a day. But the real magic happens when you start using <code>CustomEase</code> to create easings that match the personality of your brand.</p><h2>Timeline Control</h2><p>GSAP timelines are not just for sequencing animations. You can scrub them, pause them, reverse them, and attach them to ScrollTrigger for scroll-driven experiences that feel alive.</p>`,
+    author:{name:'Mark Chen'}, createdAt:'2026-10-08', views:2100, likes:[], _id:'mock3'
+  },
+};
+
+const slug = new URLSearchParams(window.location.search).get('slug');
+let currentBlog = null;
+
+async function loadBlog() {
+  if (!slug) { setState('error'); return; }
+
+  // Show mock immediately if available
+  if (MOCK_BLOGS[slug]) {
+    renderBlog(MOCK_BLOGS[slug]);
+  }
+
+  // Try live API
+  try {
+    const ctrl = new AbortController();
+    setTimeout(() => ctrl.abort(), 5000);
+    const r = await fetch('/api/blogs/' + encodeURIComponent(slug), { signal: ctrl.signal });
+    if (r.ok) {
+      const blog = await r.json();
+      currentBlog = blog;
+      renderBlog(blog);
+    } else if (r.status === 404 && !MOCK_BLOGS[slug]) {
+      setState('error');
+    }
+  } catch(e) {
+    if (!MOCK_BLOGS[slug]) setState('error');
+  }
+}
+
+function renderBlog(blog) {
+  currentBlog = blog;
+  document.getElementById('page-title').textContent = blog.title + ' — Alkemist';
+  document.getElementById('blog-cat').textContent = blog.category || 'General';
+  document.getElementById('blog-title').textContent = blog.title;
+  document.getElementById('blog-author').textContent = '✍️ ' + (blog.author?.name || 'Anonymous');
+  document.getElementById('blog-date').textContent = '📅 ' + new Date(blog.createdAt).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('blog-views').textContent = '👁️ ' + (blog.views || 0) + ' views';
+
+  // Render body — handle plain text or HTML
+  const bodyEl = document.getElementById('blog-body');
+  if (blog.content && blog.content.trim().startsWith('<')) {
+    bodyEl.innerHTML = blog.content;
+  } else {
+    bodyEl.innerHTML = (blog.content || '')
+      .split(/\n\n+/)
+      .filter(Boolean)
+      .map(p => `<p>${p.replace(/\n/g,'<br>')}</p>`)
+      .join('');
+  }
+
+  // Like button
+  const likeBtn = document.getElementById('like-btn');
+  const likeCount = blog.likes?.length || 0;
+  likeBtn.textContent = `♡ Like (${likeCount})`;
+  likeBtn.onclick = async () => {
+    const token = localStorage.getItem('token');
+    if (!token) { toast('Please login to like posts', 'error'); return; }
+    if (!blog._id || blog._id.startsWith('mock')) { toast('Login to like real blog posts', 'error'); return; }
+    try {
+      const lr = await fetch(`/api/blogs/id/${blog._id}/like`, { method:'POST', headers:{ Authorization:'Bearer '+token } });
+      if (lr.ok) {
+        const d = await lr.json();
+        likeBtn.textContent = `${d.liked?'♥':'♡'} Like (${d.likes})`;
+      }
+    } catch(e) { toast('Could not like — check server', 'error'); }
+  };
+
+  setState('content');
+}
+
+// Update nav for logged-in user
+const u = JSON.parse(localStorage.getItem('user') || 'null');
+if (u) {
+  const btn = document.getElementById('nav-login-btn');
+  if (btn) { btn.textContent='Dashboard'; btn.href='dashboard.html'; }
+}
+
+loadBlog();
+</script>
+</body>
+</html>

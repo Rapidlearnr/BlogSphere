@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Alkemist — Premium Blogging Platform</title>
+  <meta name="description" content="Discover premium thoughts and ideas from world-class creators.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+
+<nav class="navbar">
+  <a href="index.html" class="logo">ALKEMIST.</a>
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">Home</a></li>
+    <li><a href="blogs.html">Blogs</a></li>
+    <li><a href="categories.html">Categories</a></li>
+    <li><a href="dashboard.html">Dashboard</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="btn-theme" id="themeToggle">☀️</button>
+  </div>
+</nav>
+
+<div id="smooth-wrapper"><div id="smooth-content">
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">✦ <span>Premium</span> Blogging Platform</div>
+    <h1 class="hero-title">
+      Discover <span class="grad-text">Premium</span> Thoughts
+    </h1>
+    <p class="hero-sub">Immerse yourself in carefully crafted articles from world-class creators. Ideas that challenge, inspire, and move you forward.</p>
+    <div class="hero-btns">
+      <a href="blogs.html" class="btn-primary">Explore Articles</a>
+      <a href="signup.html" class="btn-ghost" id="start-writing-btn">Start Writing</a>
+    </div>
+  </div>
+</header>
+
+<!-- TRENDING BLOGS -->
+<section class="section">
+  <div class="container">
+    <p class="section-label">Trending Now</p>
+    <h2 class="section-title">What the world is reading</h2>
+    <div class="grid-3" id="blogs-container">
+      <!-- JS loads here -->
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <p class="section-label">Browse Topics</p>
+    <h2 class="section-title">Popular Categories</h2>
+    <div class="cat-grid">
+      <a href="blogs.html?category=Design" class="cat-card"><div class="cat-icon">🎨</div><h3>Design</h3><p>UI, UX, and visual creativity</p></a>
+      <a href="blogs.html?category=Development" class="cat-card"><div class="cat-icon">💻</div><h3>Development</h3><p>Code, frameworks, and tools</p></a>
+      <a href="blogs.html?category=Motion" class="cat-card"><div class="cat-icon">✨</div><h3>Motion</h3><p>Animation and interaction</p></a>
+      <a href="blogs.html?category=Startup" class="cat-card"><div class="cat-icon">🚀</div><h3>Startup</h3><p>Entrepreneurship and growth</p></a>
+      <a href="blogs.html?category=AI+%26+ML" class="cat-card"><div class="cat-icon">🧠</div><h3>AI & ML</h3><p>Machine learning and future tech</p></a>
+      <a href="blogs.html?category=General" class="cat-card"><div class="cat-icon">📖</div><h3>General</h3><p>Thoughts and ideas</p></a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <h2>ALKEMIST.</h2>
+        <p>A premium platform for creators and thinkers who believe words can change the world.</p>
+      </div>
+      <div class="footer-col"><h3>Platform</h3><ul>
+        <li><a href="blogs.html">Blogs</a></li>
+        <li><a href="categories.html">Categories</a></li>
+        <li><a href="about.html">About</a></li>
+      </ul></div>
+      <div class="footer-col"><h3>Account</h3><ul>
+        <li><a href="login.html">Login</a></li>
+        <li><a href="signup.html">Sign Up</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+      </ul></div>
+    </div>
+    <div class="footer-bottom">&copy; 2026 Alkemist. All Rights Reserved.</div>
+  </div>
+</footer>
+
+</div></div>
+
+<script src="js/lib/gsap.min.js"></script>
+<script src="js/lib/three.min.js"></script>
+<script src="js/animations.js"></script>
+<script src="js/main.js"></script>
+<script>
+// Load blogs — always show fallback if API fails
+const MOCK = [
+  { slug:'art-of-minimalist-ui', category:'Design', title:'The Art of Minimalist UI', excerpt:'Why whitespace is your most powerful design tool, and how the world\'s top brands use emptiness to command attention.', createdAt:'2026-10-12' },
+  { slug:'mastering-webgl', category:'Three.js', title:'WebGL Without the Headache', excerpt:'A deep dive into performant 3D experiences on the web using modern Three.js techniques that won\'t fry your GPU.', createdAt:'2026-10-10' },
+  { slug:'gsap-secrets', category:'Motion', title:'GSAP Secrets Nobody Talks About', excerpt:'Advanced GSAP techniques — from custom easings to Flip plugin — that separate good animations from legendary ones.', createdAt:'2026-10-08' },
+];
+
+(async function loadBlogs() {
+  let blogs = MOCK;
+  try {
+    const ctrl = new AbortController();
+    setTimeout(() => ctrl.abort(), 3000); // 3s timeout
+    const r = await fetch('/api/blogs?page=1', { signal: ctrl.signal });
+    if (r.ok) { const d = await r.json(); if (d.blogs?.length) blogs = d.blogs; }
+  } catch(e) { /* use mock */ }
+
+  const c = document.getElementById('blogs-container');
+  if (!c) return;
+  c.innerHTML = blogs.slice(0,3).map(b => `
+    <a href="blog-single.html?slug=${b.slug}" class="card" style="text-decoration:none">
+      <span class="card-tag">${b.category || 'General'}</span>
+      <h3>${b.title}</h3>
+      <p>${b.excerpt || ''}</p>
+      <div class="card-foot">
+        <span>${new Date(b.createdAt).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</span>
+        <span>Read →</span>
+      </div>
+    </a>`).join('');
+
+  if (typeof gsap !== 'undefined') {
+    gsap.fromTo('#blogs-container .card', { y:40, opacity:0 }, { y:0, opacity:1, duration:.6, stagger:.1, ease:'power2.out', delay:.2 });
+  }
+})();
+
+// GSAP Hero animation
+if (typeof gsap !== 'undefined') {
+  gsap.fromTo('.hero-title', { y:50, opacity:0 }, { y:0, opacity:1, duration:1, ease:'power3.out', delay:.15 });
+  gsap.fromTo('.hero-badge', { y:20, opacity:0 }, { y:0, opacity:1, duration:.8, ease:'power2.out', delay:.05 });
+  gsap.fromTo('.hero-sub', { y:30, opacity:0 }, { y:0, opacity:1, duration:.9, ease:'power2.out', delay:.4 });
+  gsap.fromTo('.hero-btns', { y:20, opacity:0 }, { y:0, opacity:1, duration:.8, ease:'power2.out', delay:.6 });
+}
+</script>
+</body>
+</html>

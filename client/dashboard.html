@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Dashboard — Alkemist</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <style>
+    /* ── Dashboard layout ── */
+    .dash-wrap   { padding-top:90px; min-height:100vh; }
+    .dash-inner  { display:grid; grid-template-columns:200px 1fr; gap:1.5rem; padding:2rem 24px; max-width:1180px; margin:0 auto; }
+    @media(max-width:640px){ .dash-inner{ grid-template-columns:1fr; } .sidebar{ display:flex; gap:8px; flex-wrap:wrap; } .sidebar a{ padding:7px 12px !important; } }
+
+    /* ── Sidebar ── */
+    .sidebar { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:1.5rem 1rem; height:fit-content; position:sticky; top:90px; }
+    .sidebar-title { font-size:.7rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:1rem; }
+    .sidebar a { display:flex; align-items:center; gap:9px; padding:9px 11px; border-radius:10px; font-size:.875rem; color:var(--muted); text-decoration:none; cursor:pointer; transition:background .2s, color .2s; margin-bottom:2px; }
+    .sidebar a:hover, .sidebar a.active { background:rgba(124,111,247,.12); color:var(--accent); }
+    .sidebar a.danger:hover { background:rgba(239,68,68,.1); color:#f87171; }
+
+    /* ── Tabs ── */
+    .tab { display:none; }
+    .tab.active { display:block; }
+
+    /* ── Stats ── */
+    .stats { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:1rem; margin-bottom:2rem; }
+    .stat { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1.25rem; }
+    .stat-label { font-size:.68rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); margin-bottom:.5rem; }
+    .stat-val { font-family:'Outfit',sans-serif; font-size:2rem; font-weight:800; line-height:1; }
+
+    /* ── Blog item row ── */
+    .blog-row { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1.25rem 1.5rem; margin-bottom:.75rem; display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; }
+    .blog-row-title { font-family:'Outfit',sans-serif; font-weight:700; font-size:1rem; margin-bottom:.25rem; }
+    .blog-row-meta { font-size:.8rem; color:var(--muted); }
+    .btn-xs { padding:5px 12px; border-radius:8px; border:1px solid var(--border); background:transparent; color:var(--text); cursor:pointer; font-size:.78rem; transition:all .2s; white-space:nowrap; }
+    .btn-xs:hover { border-color:var(--accent); color:var(--accent); }
+    .btn-xs.red:hover { border-color:#ef4444; color:#ef4444; }
+
+    /* ── Write form ── */
+    .write-card { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:2rem; }
+    .write-card h2 { font-family:'Outfit',sans-serif; font-size:1.3rem; font-weight:700; margin-bottom:1.5rem; }
+    .fld { margin-bottom:1.25rem; }
+    .fld label { display:block; font-size:.7rem; font-weight:700; letter-spacing:.9px; text-transform:uppercase; color:var(--muted); margin-bottom:.5rem; }
+    .fld input, .fld select, .fld textarea {
+      width:100%; padding:12px 15px;
+      background:rgba(255,255,255,.05); border:1px solid var(--border); border-radius:11px;
+      color:var(--text); font-family:inherit; font-size:.9rem; outline:none;
+      transition:border-color .25s; display:block;
+    }
+    [data-theme="light"] .fld input,[data-theme="light"] .fld select,[data-theme="light"] .fld textarea { background:rgba(0,0,0,.04); }
+    .fld input:focus,.fld select:focus,.fld textarea:focus { border-color:var(--accent); }
+    .fld textarea { min-height:200px; resize:vertical; line-height:1.7; }
+    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+    @media(max-width:540px){ .row2{grid-template-columns:1fr;} }
+
+    /* ── Msg box ── */
+    .msg { padding:10px 15px; border-radius:10px; font-size:.84rem; margin-bottom:1.25rem; display:none; }
+    .msg.ok  { background:rgba(34,197,94,.1); border:1px solid rgba(34,197,94,.25); color:#4ade80; }
+    .msg.err { background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.25); color:#f87171; }
+
+    /* ── Link box ── */
+    .link-box { background:rgba(124,111,247,.08); border:1px solid rgba(124,111,247,.25); border-radius:12px; padding:14px 16px; margin-top:1.25rem; display:none; }
+    .link-box strong { display:block; font-size:.7rem; letter-spacing:1px; text-transform:uppercase; color:var(--accent); margin-bottom:.5rem; }
+    .link-box a { word-break:break-all; color:var(--text); font-size:.88rem; }
+    .link-copy { margin-top:.75rem; }
+
+    /* ── Toast ── */
+    .toast { position:fixed; bottom:28px; right:28px; z-index:9999; padding:13px 20px; border-radius:12px; font-size:.87rem; font-weight:600; color:#fff; background:#22c55e; box-shadow:0 8px 24px rgba(0,0,0,.3); transform:translateY(80px); opacity:0; transition:all .35s; }
+    .toast.err { background:#ef4444; }
+    .toast.show { transform:translateY(0); opacity:1; }
+
+    /* ── Guest state ── */
+    .guest { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:60vh; padding:2rem; }
+    .guest h2 { font-family:'Outfit',sans-serif; font-size:2rem; font-weight:800; margin-bottom:.75rem; }
+    .guest p { color:var(--muted); margin-bottom:2rem; }
+    .guest-btns { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="logo">ALKEMIST.</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="blogs.html">Blogs</a></li>
+    <li><a href="categories.html">Categories</a></li>
+    <li><a href="dashboard.html" class="active">Dashboard</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="btn-theme" id="themeToggle">☀️</button>
+    <button class="btn-cta" id="navBtn" style="display:none">Logout</button>
+  </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════════════════════════════
+     GUEST VIEW (not logged in)
+══════════════════════════════════════ -->
+<div class="guest" id="guest-view">
+  <div style="font-size:3rem;margin-bottom:1.5rem;">🔐</div>
+  <h2>Sign in to access Dashboard</h2>
+  <p>Create and manage your blogs after logging in. No loop, we promise.</p>
+  <div class="guest-btns">
+    <a href="login.html" class="btn-primary">Sign In</a>
+    <a href="signup.html" class="btn-ghost">Create Account</a>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     DASHBOARD VIEW (logged in)
+══════════════════════════════════════ -->
+<div class="dash-wrap" id="dash-view">
+  <div class="dash-inner">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-title">Menu</div>
+      <a id="btn-overview"  class="active"   onclick="go('overview')">📊 Overview</a>
+      <a id="btn-write"                       onclick="go('write')">✍️ Write Blog</a>
+      <a id="btn-myblogs"                     onclick="go('myblogs')">📄 My Blogs</a>
+      <a href="blogs.html">🌍 All Blogs</a>
+      <a class="danger" onclick="logout()">🚪 Logout</a>
+    </aside>
+
+    <!-- MAIN -->
+    <div>
+      <div style="margin-bottom:2rem;">
+        <h1 style="font-family:'Outfit',sans-serif;font-size:1.75rem;font-weight:800;">
+          Good evening, <span id="uname" class="grad-text">Creator</span>
+        </h1>
+        <p style="color:var(--muted);font-size:.88rem;margin-top:.35rem;">Welcome to your creative workspace</p>
+      </div>
+
+      <!-- OVERVIEW -->
+      <div id="tab-overview" class="tab active">
+        <div class="stats" id="stats-grid">
+          <div class="stat"><div class="stat-label">Published</div><div class="stat-val" id="s-pub">—</div></div>
+          <div class="stat"><div class="stat-label">Views</div><div class="stat-val" id="s-views">—</div></div>
+          <div class="stat"><div class="stat-label">Likes</div><div class="stat-val" id="s-likes">—</div></div>
+        </div>
+        <p style="font-size:.7rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:1rem;">Recent Posts</p>
+        <div id="overview-list"><p style="color:var(--muted)">Loading…</p></div>
+      </div>
+
+      <!-- WRITE BLOG -->
+      <div id="tab-write" class="tab">
+        <div class="write-card">
+          <h2>✍️ Write a New Blog</h2>
+          <div class="msg" id="write-msg"></div>
+          <form id="blogForm" onsubmit="submitBlog(event)">
+            <div class="fld">
+              <label>Title *</label>
+              <input type="text" id="b-title" placeholder="Your blog title…" required>
+            </div>
+            <div class="row2">
+              <div class="fld">
+                <label>Category</label>
+                <select id="b-cat">
+                  <option>Design</option><option>Development</option>
+                  <option>Motion</option><option>Startup</option>
+                  <option>AI &amp; ML</option><option>Mobile</option>
+                  <option>Three.js</option><option>General</option>
+                </select>
+              </div>
+              <div class="fld">
+                <label>Tags (comma separated)</label>
+                <input type="text" id="b-tags" placeholder="css, design, tips">
+              </div>
+            </div>
+            <div class="fld">
+              <label>Content *</label>
+              <textarea id="b-content" placeholder="Write your blog content here…&#10;&#10;Separate paragraphs with blank lines." required></textarea>
+            </div>
+            <button type="submit" class="btn-primary" id="pub-btn" style="width:100%;height:50px;border-radius:12px;justify-content:center;font-size:1rem;">
+              Publish Blog
+            </button>
+          </form>
+          <div class="link-box" id="pub-link">
+            <strong>🔗 Shareable Link</strong>
+            <a id="pub-url" href="#" target="_blank"></a>
+            <div class="link-copy">
+              <button class="btn-xs" onclick="copyLink()">Copy Link</button>
+              <a id="open-blog" href="#" target="_blank" class="btn-xs" style="display:inline-flex;margin-left:8px;text-decoration:none;">Open Blog →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MY BLOGS -->
+      <div id="tab-myblogs" class="tab">
+        <p style="font-size:.7rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:1rem;">Your Articles</p>
+        <div id="myblogs-list"><p style="color:var(--muted)">Loading…</p></div>
+      </div>
+
+    </div><!-- /main -->
+  </div><!-- /inner -->
+</div><!-- /dash-view -->
+
+<footer class="footer" style="margin-top:4rem;">
+  <div class="container"><div class="footer-bottom">&copy; 2026 Alkemist.</div></div>
+</footer>
+
+<script src="js/main.js"></script>
+<script>
+// ══════════════════════════════════════
+//  AUTH — read ONCE, never auto-clear
+// ══════════════════════════════════════
+const TOKEN = localStorage.getItem('token');
+const USER  = JSON.parse(localStorage.getItem('user') || 'null');
+
+// ── Toast ──────────────────────────────
+function toast(msg, isErr) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isErr ? ' err' : '');
+  clearTimeout(t._tid);
+  t._tid = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ── Logout (explicit only — never auto) ──
+function logout() {
+  localStorage.removeItem('token');
+  localStorage.removeItem('user');
+  window.location.href = 'login.html';
+}
+
+// ── Nav button ──────────────────────────
+const navBtn = document.getElementById('navBtn');
+if (TOKEN && USER) {
+  navBtn.style.display = 'inline-flex';
+  navBtn.textContent = 'Logout';
+  navBtn.onclick = logout;
+} else {
+  navBtn.style.display = 'none'; // no Login button in nav
+}
+
+// ══════════════════════════════════════
+//  INIT — show correct view
+// ══════════════════════════════════════
+if (!TOKEN || !USER) {
+  document.getElementById('guest-view').style.display = 'flex';
+  document.getElementById('dash-view').style.display  = 'none';
+} else {
+  document.getElementById('guest-view').style.display = 'none';
+  document.getElementById('dash-view').style.display  = 'block';
+  document.getElementById('uname').textContent = USER.name || 'Creator';
+  loadOverview();
+}
+
+// ══════════════════════════════════════
+//  TAB SWITCHING
+// ══════════════════════════════════════
+function go(name) {
+  ['overview','write','myblogs'].forEach(t => {
+    document.getElementById('tab-'+t).classList.toggle('active', t === name);
+    document.getElementById('btn-'+t).classList.toggle('active', t === name);
+  });
+  if (name === 'myblogs') loadMyBlogs();
+  if (name === 'overview') loadOverview();
+}
+
+// ══════════════════════════════════════
+//  OVERVIEW
+// ══════════════════════════════════════
+async function loadOverview() {
+  document.getElementById('overview-list').innerHTML = '<p style="color:var(--muted)">Loading…</p>';
+  try {
+    const r = await fetch('/api/blogs', {
+      headers: { Authorization: 'Bearer ' + TOKEN }
+    });
+    if (!r.ok) {
+      // DO NOT logout on API error — just show message
+      document.getElementById('overview-list').innerHTML =
+        '<p style="color:var(--muted)">Could not load blogs — make sure server is running.</p>';
+      return;
+    }
+    const d = await r.json();
+    const blogs = d.blogs || [];
+    const mine  = blogs.filter(b => (b.author?._id || b.author) === USER._id);
+
+    document.getElementById('s-pub').textContent   = mine.length;
+    document.getElementById('s-views').textContent = mine.reduce((s,b)=>s+(b.views||0),0);
+    document.getElementById('s-likes').textContent = mine.reduce((s,b)=>s+(b.likes?.length||0),0);
+
+    document.getElementById('overview-list').innerHTML = blogs.length
+      ? blogs.slice(0,5).map(b=>`
+          <div class="blog-row">
+            <div>
+              <div class="blog-row-title">${b.title}</div>
+              <div class="blog-row-meta">${b.category||'General'} &middot; ${new Date(b.createdAt).toLocaleDateString()}</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn-xs" onclick="window.open('blog-single.html?slug=${b.slug}','_blank')">Read</button>
+            </div>
+          </div>`).join('')
+      : '<p style="color:var(--muted)">No blogs yet — click <b>Write Blog</b> to publish your first!</p>';
+  } catch(e) {
+    document.getElementById('overview-list').innerHTML =
+      '<p style="color:var(--muted)">Server not reachable. Is it running?</p>';
+  }
+}
+
+// ══════════════════════════════════════
+//  MY BLOGS
+// ══════════════════════════════════════
+async function loadMyBlogs() {
+  const c = document.getElementById('myblogs-list');
+  c.innerHTML = '<p style="color:var(--muted)">Loading…</p>';
+  try {
+    const r = await fetch('/api/blogs', { headers: { Authorization: 'Bearer ' + TOKEN } });
+    if (!r.ok) { c.innerHTML = '<p style="color:var(--muted)">Could not load. Check server.</p>'; return; }
+    const d = await r.json();
+    const blogs = d.blogs || [];
+    c.innerHTML = blogs.length
+      ? blogs.map(b=>`
+          <div class="blog-row">
+            <div>
+              <div class="blog-row-title">${b.title}</div>
+              <div class="blog-row-meta">${b.category||'General'} &middot; ${new Date(b.createdAt).toLocaleDateString()} &middot; 👁 ${b.views||0}</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn-xs" onclick="window.open('blog-single.html?slug=${b.slug}','_blank')">Read</button>
+              <button class="btn-xs" onclick="cpLink('${b.slug}',this)">Copy Link</button>
+              <button class="btn-xs red" onclick="delBlog('${b._id}',this)">Delete</button>
+            </div>
+          </div>`).join('')
+      : '<p style="color:var(--muted)">No blogs yet — write your first one!</p>';
+  } catch(e) { c.innerHTML = '<p style="color:var(--muted)">Server error.</p>'; }
+}
+
+function cpLink(slug, btn) {
+  navigator.clipboard.writeText(location.origin + '/blog-single.html?slug=' + slug)
+    .then(()=>{ btn.textContent='✓ Copied!'; setTimeout(()=>btn.textContent='Copy Link',2000); });
+}
+
+async function delBlog(id, btn) {
+  if (!confirm('Delete this blog permanently?')) return;
+  btn.disabled = true; btn.textContent = '…';
+  try {
+    const r = await fetch('/api/blogs/id/'+id, { method:'DELETE', headers:{Authorization:'Bearer '+TOKEN} });
+    if (r.ok) { toast('Deleted!'); loadMyBlogs(); }
+    else { const d=await r.json(); toast(d.message||'Failed','err'); btn.disabled=false; btn.textContent='Delete'; }
+  } catch(e) { toast('Server error','err'); btn.disabled=false; btn.textContent='Delete'; }
+}
+
+// ══════════════════════════════════════
+//  WRITE BLOG — no redirect on error
+// ══════════════════════════════════════
+function showMsg(msg, isErr) {
+  const el = document.getElementById('write-msg');
+  el.textContent = msg;
+  el.className = 'msg ' + (isErr ? 'err' : 'ok');
+  el.style.display = 'block';
+}
+
+function copyLink() {
+  const url = document.getElementById('pub-url').href;
+  navigator.clipboard.writeText(url).then(() => toast('Link copied!'));
+}
+
+async function submitBlog(e) {
+  e.preventDefault();
+
+  const title   = document.getElementById('b-title').value.trim();
+  const content = document.getElementById('b-content').value.trim();
+  const category = document.getElementById('b-cat').value;
+  const tagsRaw = document.getElementById('b-tags').value;
+  const tags    = tagsRaw ? tagsRaw.split(',').map(t=>t.trim()).filter(Boolean) : [];
+
+  if (!title)   { showMsg('Please enter a title.', true); return; }
+  if (!content) { showMsg('Please write some content.', true); return; }
+
+  if (!TOKEN) {
+    // Show message — do NOT redirect
+    showMsg('You are not logged in. Please sign in first.', true);
+    return;
+  }
+
+  const btn = document.getElementById('pub-btn');
+  btn.textContent = 'Publishing…'; btn.disabled = true;
+
+  try {
+    const r = await fetch('/api/blogs', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + TOKEN
+      },
+      body: JSON.stringify({ title, content, category, tags })
+    });
+
+    // Parse response safely
+    let data = {};
+    try { data = await r.json(); } catch(_) {}
+
+    if (r.ok && data.slug) {
+      const blogUrl = location.origin + '/blog-single.html?slug=' + data.slug;
+
+      showMsg('✅ Blog published successfully!', false);
+      toast('Blog published! 🎉');
+
+      // Show shareable link
+      document.getElementById('pub-link').style.display = 'block';
+      document.getElementById('pub-url').href = blogUrl;
+      document.getElementById('pub-url').textContent = blogUrl;
+      document.getElementById('open-blog').href = blogUrl;
+
+      // Reset form
+      document.getElementById('blogForm').reset();
+    } else if (r.status === 401) {
+      // Token may be expired — show message only, DO NOT redirect
+      showMsg('❌ Session issue: ' + (data.message || 'Unauthorized') + '. Try logging out and back in.', true);
+    } else {
+      showMsg('❌ ' + (data.message || 'Could not publish. Try again.'), true);
+    }
+  } catch(err) {
+    showMsg('❌ Cannot reach server. Is it running? Check MongoDB Compass is open.', true);
+  } finally {
+    btn.textContent = 'Publish Blog'; btn.disabled = false;
+  }
+}
+</script>
+</body>
+</html>
