@@ -1,0 +1,25 @@
+﻿services:
+
+  app:
+    build: .
+    container_name: alkemist-app
+    ports:
+      - "5001:5000"
+    environment:
+      PORT: 5000
+      MONGO_URI: mongodb://mongo:27017/alkemist_blog
+      JWT_SECRET: local_docker_secret_key_change_me
+      NODE_ENV: development
+    depends_on:
+      - mongo
+
+  mongo:
+    image: mongo:7
+    container_name: alkemist-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+volumes:
+  mongo_data:
